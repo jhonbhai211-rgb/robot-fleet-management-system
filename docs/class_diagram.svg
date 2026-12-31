@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="640" viewBox="0 0 1040 640" font-family="Inter, Arial, sans-serif">
+  <rect width="1040" height="640" fill="#f6f8fc"/>
+  <text x="520" y="44" text-anchor="middle" font-size="27" font-weight="800" fill="#0f172a">Robot Fleet Management System</text>
+  <text x="520" y="70" text-anchor="middle" font-size="14" fill="#64748b">Class diagram · Abhimanyu Singh · 26UAIS0318</text>
+
+  <!-- Robot -->
+  <g>
+    <rect x="60" y="105" width="390" height="215" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="2"/>
+    <path d="M60 119 a14 14 0 0 1 14-14 h362 a14 14 0 0 1 14 14 v35 H60 z" fill="#4f46e5"/>
+    <text x="255" y="139" text-anchor="middle" font-size="20" font-weight="800" fill="#ffffff">Robot</text>
+    <text x="82" y="182" font-size="14.5" fill="#334155">robot_id · name · battery</text>
+    <text x="82" y="205" font-size="14.5" fill="#334155">status · current_task</text>
+    <line x1="60" y1="222" x2="450" y2="222" stroke="#e5eaf3"/>
+    <text x="82" y="247" font-size="14.5" fill="#0f172a">assign_task(task)</text>
+    <text x="82" y="270" font-size="14.5" fill="#0f172a">complete_task() · recharge(amount)</text>
+    <text x="82" y="293" font-size="14.5" fill="#0f172a">needs_charging() · get_role()</text>
+    <text x="82" y="313" font-size="13" fill="#64748b">to_dict() · from_dict(data)</text>
+  </g>
+
+  <!-- DeliveryRobot -->
+  <g>
+    <rect x="60" y="405" width="390" height="180" rx="14" fill="#ffffff" stroke="#a5f3fc" stroke-width="2"/>
+    <path d="M60 419 a14 14 0 0 1 14-14 h362 a14 14 0 0 1 14 14 v35 H60 z" fill="#0891b2"/>
+    <text x="255" y="439" text-anchor="middle" font-size="20" font-weight="800" fill="#ffffff">DeliveryRobot</text>
+    <text x="82" y="482" font-size="14.5" fill="#334155">capacity_kg · deliveries_completed</text>
+    <line x1="60" y1="499" x2="450" y2="499" stroke="#e5eaf3"/>
+    <text x="82" y="524" font-size="14.5" fill="#0f172a">assign_delivery(destination, weight_kg)</text>
+    <text x="82" y="547" font-size="14.5" fill="#0f172a">get_role() · complete_task()  (overridden)</text>
+    <text x="82" y="570" font-size="13" fill="#64748b">uses super().__init__(...)</text>
+  </g>
+
+  <!-- Inheritance arrow -->
+  <line x1="255" y1="405" x2="255" y2="338" stroke="#4f46e5" stroke-width="2.5"/>
+  <path d="M255 322 L242 342 L268 342 z" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5"/>
+  <text x="270" y="372" font-size="13.5" font-weight="700" fill="#4f46e5">inherits</text>
+
+  <!-- Fleet -->
+  <g>
+    <rect x="590" y="170" width="390" height="300" rx="14" fill="#ffffff" stroke="#ddd6fe" stroke-width="2"/>
+    <path d="M590 184 a14 14 0 0 1 14-14 h362 a14 14 0 0 1 14 14 v35 H590 z" fill="#312e81"/>
+    <text x="785" y="204" text-anchor="middle" font-size="20" font-weight="800" fill="#ffffff">Fleet</text>
+    <text x="612" y="247" font-size="14.5" fill="#334155">name · robots (dictionary by robot ID)</text>
+    <line x1="590" y1="264" x2="980" y2="264" stroke="#e5eaf3"/>
+    <text x="612" y="289" font-size="14.5" fill="#0f172a">add_robot(robot) · find_robot(robot_id)</text>
+    <text x="612" y="312" font-size="14.5" fill="#0f172a">assign_task(robot_id, task)</text>
+    <text x="612" y="335" font-size="14.5" fill="#0f172a">assign_delivery(robot_id, destination, weight)</text>
+    <text x="612" y="358" font-size="14.5" fill="#0f172a">complete_task(robot_id)</text>
+    <text x="612" y="381" font-size="14.5" fill="#0f172a">recharge_robot(robot_id, amount)</text>
+    <text x="612" y="404" font-size="14.5" fill="#0f172a">show_status() · summary()</text>
+    <text x="612" y="435" font-size="13" fill="#64748b">save_to_file() · load_from_file()  →  fleet_data.json</text>
+  </g>
+
+  <!-- Composition line -->
+  <line x1="450" y1="250" x2="572" y2="300" stroke="#312e81" stroke-width="2.5"/>
+  <path d="M590 307 L568 292 L574 314 z" fill="#312e81"/>
+  <text x="470" y="262" font-size="13.5" font-weight="700" fill="#312e81">contains many robots</text>
+
+  <text x="520" y="618" text-anchor="middle" font-size="13" fill="#64748b">logic.py is shared by main.py (console), tkinter_app.py (desktop) and streamlit_app.py (web)</text>
+</svg>
