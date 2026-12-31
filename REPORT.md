@@ -128,12 +128,12 @@ assignment, and then read and tested against `logic.py`. Main prompts:
 
 1. "Build a Robot Fleet Management System following the project
    instructions: classes Robot, DeliveryRobot and Fleet; add robot,
-   assign task, recharge, show status; save data in a JSON file.
+   assign task, recharge, show status; save data in a SQLite database.
    Keep `logic.py` simple with explainable OOP concepts."
 2. "Build the Tkinter app in a basic way, but make the Streamlit app
    beautiful, with good use of different fonts and button styles,
    using the same `logic.py`."
-3. "Shift the database from JSON to SQLite just like you did for me,
+3. "Keep the database SQLite only, migrate the data into SQLite,
    update the README too, and put the screenshots from the live
    Streamlit app."
 
