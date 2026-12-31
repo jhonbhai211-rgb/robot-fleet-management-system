@@ -68,10 +68,10 @@ class TestRobotFleet(unittest.TestCase):
         self.assertEqual(
             self.fleet.assign_task("R999", "Patrol"), "Robot not found.")
 
-    def test_save_and_load_json(self):
+    def test_save_and_load_sqlite(self):
         self.fleet.assign_delivery("R002", "Library", 2)
         with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "fleet_data.json")
+            path = os.path.join(folder, "fleet.db")
             self.fleet.save_to_file(path)
             loaded = Fleet.load_from_file(path)
         self.assertEqual(len(loaded.robots), 2)
@@ -81,7 +81,7 @@ class TestRobotFleet(unittest.TestCase):
         self.assertEqual(bolt.status, "Busy")
 
     def test_load_missing_file_gives_empty_fleet(self):
-        loaded = Fleet.load_from_file("does_not_exist.json")
+        loaded = Fleet.load_from_file("does_not_exist.db")
         self.assertEqual(loaded.robots, {})
 
 
