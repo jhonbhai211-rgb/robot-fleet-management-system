@@ -47,7 +47,7 @@
     <text x="612" y="358" font-size="14.5" fill="#0f172a">complete_task(robot_id)</text>
     <text x="612" y="381" font-size="14.5" fill="#0f172a">recharge_robot(robot_id, amount)</text>
     <text x="612" y="404" font-size="14.5" fill="#0f172a">show_status() · summary()</text>
-    <text x="612" y="435" font-size="13" fill="#64748b">save_to_file() · load_from_file()  →  fleet_data.json</text>
+    <text x="612" y="435" font-size="13" fill="#64748b">save_to_file() · load_from_file()  →  fleet.db</text>
   </g>
 
   <!-- Composition line -->
