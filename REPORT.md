@@ -6,14 +6,14 @@
 **Due date:** 10 Jan 2027
 
 - **GitHub link:** https://github.com/jhonbhai211-rgb/robot-fleet-management-system
-- **Live app link:** _to be added after Streamlit deployment_
+- **Live app link:** https://robot-fleet-management-1stsem.streamlit.app/
 
 ## Objective
 
 Make one small OOP application and put it online. This project manages
 a fleet of robots. The user can add robots, assign tasks and
 deliveries, recharge batteries and see the status of the whole fleet.
-Data is saved in a JSON file.
+Data is saved in a SQLite database (`fleet.db`).
 
 ## Class diagram
 
@@ -32,7 +32,7 @@ The parent class for every robot. It stores `robot_id`, `name`,
 - `recharge(amount)` — adds battery, never going above 100%.
 - `needs_charging()` — true when the battery is below 30%.
 - `to_dict()` / `from_dict(data)` — convert to and from a dictionary
-  so the robot can be saved in JSON.
+  so the robot can be saved as one row in the database.
 
 ### DeliveryRobot
 
@@ -52,8 +52,8 @@ Holds all robots in a dictionary keyed by robot ID (composition).
 - `assign_task`, `assign_delivery`, `complete_task` and
   `recharge_robot` find the robot by ID and delegate to it.
 - `show_status()` returns one status line per robot for all three apps.
-- `save_to_file()` / `load_from_file()` save and load `fleet_data.json`.
-  A missing file simply gives an empty fleet.
+- `save_to_file()` / `load_from_file()` save and load the SQLite
+  database `fleet.db`. A missing file simply gives an empty fleet.
 
 ## Applications
 
@@ -76,17 +76,50 @@ The same `logic.py` is used by three front ends:
 | 2 | Assign task uses battery | Robot at 90% gets "Inspect Warehouse A" | Status Busy, battery 75%; second task refused | Pass |
 | 3 | Low battery protection | Robot at 10% gets a task | "Battery too low. Please recharge the robot first." | Pass |
 | 4 | Delivery weight limit | 25 kg package to a 10 kg delivery robot, then 3 kg | Heavy package refused; 3 kg assigned; completion counted | Pass |
-| 5 | Recharge + JSON save/load | Recharge 70% robot by 50; save fleet and load it back | Battery capped at 100%; loaded fleet keeps robot types, capacity and status | Pass |
+| 5 | Recharge + SQLite save/load | Recharge 70% robot by 50; save fleet and load it back | Battery capped at 100%; loaded fleet keeps robot types, capacity and status | Pass |
 
 The same checks are automated in `tests/test_logic.py`
 (8 unit tests, all passing) and the console menu was run end to end:
 show status, assign task, recharge, complete task, add delivery
 robot, assign delivery, show status, save and exit.
 
+## Database
+
+Storage uses SQLite through Python's built-in `sqlite3` module,
+behind the same `save_to_file()` / `load_from_file()` methods, so
+the console, Tkinter and Streamlit apps all share `fleet.db`
+without changing how they call the logic.
+
+| Table | Columns |
+|---|---|
+| `fleet_info` | `id`, `name` |
+| `robots` | `robot_id` (primary key), `name`, `type`, `battery`, `status`, `current_task`, `capacity_kg`, `deliveries_completed` |
+
+Values are passed with `?` placeholders and saved with `commit()`.
+The `type` column records whether a row is a `Robot` or a
+`DeliveryRobot`, so the correct class is rebuilt when loading.
+Saving rewrites all rows so the database matches the fleet in memory.
+
 ## Screenshots
 
-_To be added after the Streamlit app is deployed and screenshots are
-taken from the live app._
+Screenshots taken from the live app:
+https://robot-fleet-management-1stsem.streamlit.app/
+
+### Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+### Add Robot
+
+![Add Robot](screenshots/add-robot.png)
+
+### Assign Task
+
+![Assign Task](screenshots/assign-task.png)
+
+### Fleet Status
+
+![Fleet Status](screenshots/fleet-status.png)
 
 ## Prompts used
 
@@ -100,12 +133,18 @@ assignment, and then read and tested against `logic.py`. Main prompts:
 2. "Build the Tkinter app in a basic way, but make the Streamlit app
    beautiful, with good use of different fonts and button styles,
    using the same `logic.py`."
+3. "Shift the database from JSON to SQLite just like you did for me,
+   update the README too, and put the screenshots from the live
+   Streamlit app."
 
 ## Limitations
 
-- Data is stored in one JSON file, so it suits a single user/demo.
-  On Streamlit Community Cloud the file can reset when the app
-  restarts, so demo data is included in the repository.
+- Data is stored in one SQLite file, so it suits a single
+  user/demo. On Streamlit Community Cloud the database file can
+  reset when the app restarts, so demo data is included in the
+  repository in `fleet.db`.
+- Saving rewrites all robot rows instead of updating only the
+  changed robot; this keeps the code simple and explainable.
 - A robot can do one task at a time and every task uses a fixed
   15% battery; real robots would vary by task.
 

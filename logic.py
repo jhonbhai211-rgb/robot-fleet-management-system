@@ -9,10 +9,11 @@ system are written once and reused everywhere.
 Classes:
     Robot          - a general robot (parent class)
     DeliveryRobot  - a Robot that carries packages (child class)
-    Fleet          - a collection of robots; saves/loads JSON data
+    Fleet          - a collection of robots; saves/loads a SQLite database
 """
 
-import json
+import os
+import sqlite3
 
 
 class Robot:
@@ -71,7 +72,7 @@ class Robot:
                 f"Battery: {self.battery}% | {self.status} | {task}")
 
     def to_dict(self):
-        """Convert the robot to a dictionary so it can be saved as JSON."""
+        """Convert the robot to a dictionary for one database row."""
         return {
             "type": "Robot",
             "robot_id": self.robot_id,
@@ -83,7 +84,7 @@ class Robot:
 
     @classmethod
     def from_dict(cls, data):
-        """Rebuild a robot from a dictionary loaded from JSON."""
+        """Rebuild a robot from a dictionary made from a database row."""
         robot = cls(data["robot_id"], data["name"], data["battery"])
         robot.status = data["status"]
         robot.current_task = data["current_task"]
@@ -199,27 +200,99 @@ class Fleet:
             ),
         }
 
-    def save_to_file(self, filename="fleet_data.json"):
-        data = {
-            "name": self.name,
-            "robots": [robot.to_dict() for robot in self.robots.values()],
-        }
-        with open(filename, "w") as file:
-            json.dump(data, file, indent=2)
+    def save_to_file(self, filename="fleet.db"):
+        """Save the whole fleet into a SQLite database.
+
+        Two tables are used:
+            fleet_info - one row with the fleet name
+            robots     - one row per robot
+
+        The ? placeholders pass values safely into the SQL query,
+        and commit() makes the changes permanent.
+        """
+        connection = sqlite3.connect(filename)
+        cursor = connection.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS fleet_info (
+                id INTEGER PRIMARY KEY,
+                name TEXT
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS robots (
+                robot_id TEXT PRIMARY KEY,
+                name TEXT,
+                type TEXT,
+                battery INTEGER,
+                status TEXT,
+                current_task TEXT,
+                capacity_kg REAL,
+                deliveries_completed INTEGER
+            )
+        """)
+
+        # Rewrite all rows so the database matches the fleet in memory.
+        cursor.execute("DELETE FROM fleet_info")
+        cursor.execute("DELETE FROM robots")
+        cursor.execute(
+            "INSERT INTO fleet_info (id, name) VALUES (?, ?)",
+            (1, self.name),
+        )
+        for robot in self.robots.values():
+            data = robot.to_dict()
+            cursor.execute("""
+                INSERT INTO robots VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                data["robot_id"],
+                data["name"],
+                data["type"],
+                data["battery"],
+                data["status"],
+                data["current_task"],
+                data.get("capacity_kg"),
+                data.get("deliveries_completed", 0),
+            ))
+
+        connection.commit()
+        connection.close()
 
     @classmethod
-    def load_from_file(cls, filename="fleet_data.json"):
-        """Load a fleet from JSON. Returns an empty fleet if no file exists."""
-        try:
-            with open(filename) as file:
-                data = json.load(file)
-        except FileNotFoundError:
+    def load_from_file(cls, filename="fleet.db"):
+        """Load a fleet from SQLite. Returns an empty fleet if no file exists."""
+        if not os.path.exists(filename):
             return cls()
-        fleet = cls(data["name"])
-        for robot_data in data["robots"]:
-            if robot_data["type"] == "DeliveryRobot":
-                robot = DeliveryRobot.from_dict(robot_data)
-            else:
-                robot = Robot.from_dict(robot_data)
-            fleet.robots[robot.robot_id] = robot
+
+        connection = sqlite3.connect(filename)
+        cursor = connection.cursor()
+        try:
+            cursor.execute("SELECT name FROM fleet_info WHERE id = 1")
+            row = cursor.fetchone()
+            fleet = cls(row[0] if row else "Robot Fleet")
+
+            cursor.execute("""
+                SELECT robot_id, name, type, battery, status,
+                       current_task, capacity_kg, deliveries_completed
+                FROM robots ORDER BY robot_id
+            """)
+            for (robot_id, name, robot_type, battery, status,
+                 current_task, capacity_kg, deliveries) in cursor.fetchall():
+                data = {
+                    "robot_id": robot_id,
+                    "name": name,
+                    "type": robot_type,
+                    "battery": battery,
+                    "status": status,
+                    "current_task": current_task,
+                    "capacity_kg": capacity_kg,
+                    "deliveries_completed": deliveries,
+                }
+                if robot_type == "DeliveryRobot":
+                    robot = DeliveryRobot.from_dict(data)
+                else:
+                    robot = Robot.from_dict(data)
+                fleet.robots[robot.robot_id] = robot
+        except sqlite3.OperationalError:
+            # The file exists but has no tables yet.
+            fleet = cls()
+        connection.close()
         return fleet

@@ -12,7 +12,7 @@ import streamlit as st
 
 from logic import Robot, DeliveryRobot, Fleet
 
-DATA_FILE = "fleet_data.json"
+DATA_FILE = "fleet.db"
 
 st.set_page_config(
     page_title="Robot Fleet Management System",
@@ -148,7 +148,7 @@ st.markdown(
 )
 
 # ------------------------------------------------------------------
-# Data: one Fleet object kept in session state, saved to JSON
+# Data: one Fleet object kept in session state, saved to SQLite
 # after every change.
 # ------------------------------------------------------------------
 if "fleet" not in st.session_state:
@@ -193,7 +193,7 @@ with st.sidebar:
     st.divider()
     st.caption("Abhimanyu Singh")
     st.caption("26UAIS0318")
-    st.caption("Data saved to fleet_data.json")
+    st.caption("Data saved to fleet.db (SQLite)")
 
 # ------------------------------------------------------------------
 # Header and KPI cards
@@ -394,6 +394,6 @@ with status_tab:
         st.dataframe(rows, width="stretch", hide_index=True)
         st.caption(
             f"{summary['total']} robots · {summary['deliveries']} "
-            "deliveries completed · data saved in fleet_data.json")
+            "deliveries completed · data saved in fleet.db")
     else:
         st.info("No robots in the fleet yet.")

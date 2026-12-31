@@ -5,7 +5,7 @@ All the real work is done by the classes in logic.py.
 
 from logic import Robot, DeliveryRobot, Fleet
 
-DATA_FILE = "fleet_data.json"
+DATA_FILE = "fleet.db"
 
 
 def add_robot(fleet):

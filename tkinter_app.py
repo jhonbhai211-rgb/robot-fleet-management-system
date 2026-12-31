@@ -8,7 +8,7 @@ from tkinter import ttk, messagebox
 
 from logic import Robot, DeliveryRobot, Fleet
 
-DATA_FILE = "fleet_data.json"
+DATA_FILE = "fleet.db"
 
 
 class FleetApp:
